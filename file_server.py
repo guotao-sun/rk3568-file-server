@@ -339,9 +339,9 @@ def fmt_size(n):
     # 人性化文件大小显示
     for unit in ("B", "KB", "MB", "GB"):
         if n < 1024 or unit == "GB":
-            return "%.1f %s" % (n, unit) if unit != "B" else "%d B" % n
+            return f"{n:.1f} {unit}" if unit != "B" else f"{int(n)} B"
         n /= 1024.0
-    return "%d B" % n
+    return f"{int(n)} B"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -423,22 +423,22 @@ class Handler(BaseHTTPRequestHandler):
             entries = []
         parts = [PAGE_HEAD.replace("{ROOT}", html.escape(ROOT))]
         if msg:
-            parts.append('<div class="msg ok">&#10003; %s</div>' % html.escape(msg))
+            parts.append(f'<div class="msg ok">&#10003; {html.escape(msg)}</div>')
         if err:
-            parts.append('<div class="msg err">&#9888; %s</div>' % html.escape(err))
+            parts.append(f'<div class="msg err">&#9888; {html.escape(err)}</div>')
 
         # 面包屑
         crumb_parts = ['<div class="crumb">']
         for label, seg in self._crumbs(cur):
             if seg == cur:
-                crumb_parts.append('<span class="cur">&#128193; %s</span>' % html.escape(label))
+                crumb_parts.append(f'<span class="cur">&#128193; {html.escape(label)}</span>')
             else:
                 q = urllib.parse.quote(seg)
-                crumb_parts.append('<a href="/?dir=%s">%s</a> &rsaquo; ' % (q, html.escape(label)))
+                crumb_parts.append(f'<a href="/?dir={q}">{html.escape(label)}</a> &rsaquo; ')
         crumb_parts.append("</div>")
         parts.append("".join(crumb_parts))
 
-        parts.append("""
+        parts.append(f"""
   <div class="card">
     <h2>&#11021; 上传（支持整个文件夹）</h2>
     <div class="drop" id="drop">
@@ -450,10 +450,10 @@ class Handler(BaseHTTPRequestHandler):
     <button type="button" class="btn" id="uploadBtn" onclick="doUpload()">&#8593; 开始上传</button>
   </div>
   <div class="card">
-    <h2>&#128193; 当前目录（%d 项）</h2>
+    <h2>&#128193; 当前目录（{len(entries)} 项）</h2>
     <table>
       <tr><th>名称</th><th>大小</th><th>修改时间</th><th>操作</th></tr>
-""" % len(entries))
+""")
         if not entries:
             parts.append('<tr><td colspan="4" class="empty">目录为空</td></tr>')
         for name, is_dir, size, mtime in entries:
@@ -466,20 +466,20 @@ class Handler(BaseHTTPRequestHandler):
                 subdir = (cur + "/" + name) if cur else name
                 sub_q = urllib.parse.quote(subdir)
                 parts.append(
-                    '<tr><td class="folder">&#128193; <a href="/?dir=%s">%s</a></td>'
-                    '<td class="size">-</td><td class="time">-</td>'
-                    '<td><a class="zip dl" href="/download?file=%s&amp;type=dir" data-file="%s.zip">&#128230; 打包下载</a>'
-                    '<a class="del" href="javascript:void(0)" data-name="%s" data-dir="%s" data-type="dir">&#128465; 删除</a></td></tr>'
-                    % (sub_q, name_html, urllib.parse.quote(subdir), name_html, data_name, data_dir))
+                    f'<tr><td class="folder">&#128193; <a href="/?dir={sub_q}">{name_html}</a></td>'
+                    f'<td class="size">-</td><td class="time">-</td>'
+                    f'<td><a class="zip dl" href="/download?file={urllib.parse.quote(subdir)}&amp;type=dir" data-file="{name_html}.zip">&#128230; 打包下载</a>'
+                    f'<a class="del" href="javascript:void(0)" data-name="{data_name}" data-dir="{data_dir}" data-type="dir">&#128465; 删除</a></td></tr>'
+                )
             else:
                 t = datetime.datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M") if mtime else "-"
                 rel = (cur + "/" + name) if cur else name
                 rel_q = urllib.parse.quote(rel)
                 parts.append(
-                    '<tr><td>%s</td><td class="size">%s</td><td class="time">%s</td>'
-                    '<td><a class="dl" href="/download?file=%s" data-file="%s">&#8595; 下载</a>'
-                    '<a class="del" href="javascript:void(0)" data-name="%s" data-dir="%s" data-type="file">&#128465; 删除</a></td></tr>'
-                    % (name_html, fmt_size(size), t, rel_q, data_name, data_name, data_dir))
+                    f'<tr><td>{name_html}</td><td class="size">{fmt_size(size)}</td><td class="time">{t}</td>'
+                    f'<td><a class="dl" href="/download?file={rel_q}" data-file="{data_name}">&#8595; 下载</a>'
+                    f'<a class="del" href="javascript:void(0)" data-name="{data_name}" data-dir="{data_dir}" data-type="file">&#128465; 删除</a></td></tr>'
+                )
         parts.append("</table></div>")
         parts.append(PAGE_TAIL.replace("{CURRENT_DIR}", json.dumps(cur)))
         self._send(200, "".join(parts))
@@ -502,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
                 environ={"REQUEST_METHOD": "POST", "CONTENT_TYPE": ctype},
             )
         except Exception as e:
-            self._render_list(cur=cur, err="解析上传数据失败: %s" % e)
+            self._render_list(cur=cur, err=f"解析上传数据失败: {e}")
             return
         saved = []
         errors = []
@@ -518,7 +518,7 @@ class Handler(BaseHTTPRequestHandler):
             # 文件名可能带相对路径（目录上传：dir/sub/a.txt）
             raw = item.filename.replace("\\", "/")
             if not raw or raw.startswith("/") or len(raw) > 2048:
-                errors.append("文件名无效: %s" % html.escape(raw[:60]))
+                errors.append(f"文件名无效: {html.escape(raw[:60])}")
                 continue
             parts = raw.split("/")
             clean = []
@@ -529,13 +529,13 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 clean.append(p)
             if not ok:
-                errors.append("%s: 文件名含非法路径" % html.escape(raw[:60]))
+                errors.append(f"{html.escape(raw[:60])}: 文件名含非法路径")
                 continue
             rel = "/".join(clean)
             dest_rel = (cur + "/" + rel) if cur else rel
             dest = self._join(dest_rel)
             if dest is None:
-                errors.append("%s: 路径越界" % html.escape(raw[:60]))
+                errors.append(f"{html.escape(raw[:60])}: 路径越界")
                 continue
             try:
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -547,7 +547,7 @@ class Handler(BaseHTTPRequestHandler):
                 os.chmod(dest, 0o644)
                 saved.append(rel)
             except OSError as e:
-                errors.append("%s: %s" % (html.escape(rel), e))
+                errors.append(f"{html.escape(rel)}: {e}")
         if saved:
             # PRG：上传成功则 303 跳回首页，避免停留在 /upload
             self.send_response(303)
@@ -577,8 +577,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, "Not Found")
             return
         name = os.path.basename(full)
-        disp = "attachment; filename=\"%s\"; filename*=UTF-8''%s" % (
-            name.encode("ascii", "replace").decode(), urllib.parse.quote(name))
+        disp = f"attachment; filename=\"{name.encode('ascii', 'replace').decode()}\"; filename*=UTF-8''{urllib.parse.quote(name)}"
         try:
             size = os.path.getsize(full)
             self.send_response(200)
@@ -597,8 +596,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, "Not Found")
             return
         name = os.path.basename(full.rstrip("/")) or "dir"
-        disp = "attachment; filename=\"%s.zip\"; filename*=UTF-8''%s.zip" % (
-            name.encode("ascii", "replace").decode(), urllib.parse.quote(name))
+        disp = f"attachment; filename=\"{name.encode('ascii', 'replace').decode()}.zip\"; filename*=UTF-8''{urllib.parse.quote(name)}.zip"
         # 用临时文件打包，避免大目录占用内存
         tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False)
         tmp.close()
@@ -639,22 +637,22 @@ class Handler(BaseHTTPRequestHandler):
             return
         if is_dir:
             if not os.path.isdir(full):
-                self._render_list(err="目录不存在: %s" % html.escape(rel))
+                self._render_list(err=f"目录不存在: {html.escape(rel)}")
                 return
             try:
                 shutil.rmtree(full)
-                self._render_list(msg="已删除目录: %s" % html.escape(rel))
+                self._render_list(msg=f"已删除目录: {html.escape(rel)}")
             except OSError as e:
-                self._render_list(err="删除失败: %s" % e)
+                self._render_list(err=f"删除失败: {e}")
         else:
             if not os.path.isfile(full):
-                self._render_list(err="文件不存在: %s" % html.escape(rel))
+                self._render_list(err=f"文件不存在: {html.escape(rel)}")
                 return
             try:
                 os.remove(full)
-                self._render_list(msg="已删除: %s" % html.escape(rel))
+                self._render_list(msg=f"已删除: {html.escape(rel)}")
             except OSError as e:
-                self._render_list(err="删除失败: %s" % e)
+                self._render_list(err=f"删除失败: {e}")
 
     # ---------- 路由 ----------
     def do_GET(self):
@@ -685,14 +683,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         # 精简访问日志
-        sys.stderr.write("%s - %s\n" % (self.log_date_time_string(), fmt % args))
+        sys.stderr.write(f"{self.log_date_time_string()} - {fmt % args}\n")
 
 
 if __name__ == "__main__":
     if not os.path.isdir(ROOT):
         os.makedirs(ROOT, exist_ok=True)
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print("File server started on http://%s:%d  (root: %s)" % (HOST, PORT, ROOT))
+    print(f"File server started on http://{HOST}:{PORT}  (root: {ROOT})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
