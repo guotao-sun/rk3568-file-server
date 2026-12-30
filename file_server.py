@@ -27,60 +27,237 @@ PAGE_HEAD = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>文件管理器 - RK3568</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<title>文件管理器 · RK3568</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:"Microsoft YaHei","PingFang SC",sans-serif;
-         background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-         min-height:100vh; padding:32px 16px; color:#e8eef1; }
-  .wrap { max-width:920px; margin:0 auto; }
-  h1 { font-size:24px; margin-bottom:4px; }
-  .sub { color:#9fb3c8; font-size:13px; margin-bottom:20px; }
-  .card { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
-          border-radius:14px; padding:24px; margin-bottom:20px; }
-  .card h2 { font-size:16px; margin-bottom:14px; color:#7fd1ae; }
-  .drop { border:2px dashed rgba(255,255,255,0.3); border-radius:10px; padding:22px;
-          text-align:center; color:#9fb3c8; cursor:pointer; transition:.2s; }
-  .drop:hover, .drop.drag { border-color:#2ecc71; color:#2ecc71; background:rgba(46,204,113,0.06); }
-  .drop input[type=file] { display:none; }
-  #fileList { margin-top:12px; font-size:13px; color:#ffd479; text-align:left; word-break:break-all; }
-  .btn { display:inline-block; background:#2ecc71; color:#0f2027; border:none; border-radius:8px;
-         padding:10px 22px; font-size:14px; font-weight:700; cursor:pointer; margin-top:14px; }
-  .btn:hover { background:#27ae60; }
-  .btn:disabled { background:#777; cursor:not-allowed; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid rgba(255,255,255,0.08); }
-  th { color:#9fb3c8; font-weight:600; font-size:13px; }
-  td a { color:#7fd1ae; text-decoration:none; }
-  td a:hover { text-decoration:underline; }
-  .size { color:#9fb3c8; font-variant-numeric:tabular-nums; }
-  .time { color:#9fb3c8; font-size:13px; }
-  .empty { text-align:center; color:#9fb3c8; padding:18px 0; }
-  .msg { padding:10px 14px; border-radius:8px; margin-bottom:16px; font-size:14px; }
-  .msg.ok { background:rgba(46,204,113,0.15); color:#7fd1ae; border:1px solid rgba(46,204,113,0.4); }
-  .msg.err { background:rgba(231,76,60,0.15); color:#ff7b6b; border:1px solid rgba(231,76,60,0.4); }
-  .folder { color:#ffd479; }
-  .del { color:#ff7b6b; margin-left:14px; }
-  .del:hover { color:#ff5a4a; text-decoration:underline; }
-  .zip { color:#7fd1ae; margin-left:14px; }
-  .zip:hover { text-decoration:underline; }
-  .crumb { margin-bottom:16px; font-size:14px; }
-  .crumb a { color:#7fd1ae; text-decoration:none; margin-right:4px; }
-  .crumb a:hover { text-decoration:underline; }
-  .crumb .cur { color:#e8eef1; }
-  code { background:rgba(0,0,0,0.35); padding:2px 6px; border-radius:6px; font-size:13px; color:#ffd479; }
-  .prog-wrap { display:none; margin-bottom:16px; }
-  .prog-wrap.on { display:block; }
-  .progress { height:8px; background:rgba(255,255,255,0.12); border-radius:4px; overflow:hidden; }
-  .progress .bar { height:100%; width:0%; background:linear-gradient(90deg,#2ecc71,#27ae60);
-                   transition:width .15s; }
-  .progress-label { margin-top:6px; font-size:12px; color:#9fb3c8; }
+  /* ===== 设计变量：浅色 / 深色（对齐 guotao-sun/408 站点风格） ===== */
+  :root{
+    --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f5f5f7;
+    --text:#1d1d1f; --text-2:#6e6e73; --text-3:#86868b;
+    --accent:#0071e3; --accent-soft:rgba(0,113,227,.1);
+    --ok:#248a3d; --ok-soft:rgba(52,199,89,.12); --ok-edge:rgba(52,199,89,.35);
+    --danger:#d70015; --danger-soft:rgba(255,59,48,.1); --danger-edge:rgba(255,59,48,.35);
+    --border:rgba(0,0,0,.08); --border-strong:rgba(0,0,0,.16);
+    --nav-bg:rgba(255,255,255,.65);
+    --glass:rgba(255,255,255,.6); --glass-edge:rgba(255,255,255,.6);
+    --wash-a:rgba(0,113,227,.16); --wash-b:rgba(94,92,230,.14);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+    --shadow-md:0 2px 6px rgba(0,0,0,.05),0 12px 28px rgba(0,0,0,.08);
+    --shadow-lg:0 4px 12px rgba(0,0,0,.06),0 24px 48px rgba(0,0,0,.12);
+    --ease:cubic-bezier(.32,.72,0,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000; --surface:#1c1c1e; --surface-2:#2c2c2e;
+      --text:#f5f5f7; --text-2:#a1a1a6; --text-3:#86868b;
+      --accent:#2997ff; --accent-soft:rgba(41,151,255,.16);
+      --ok:#30d158; --ok-soft:rgba(48,209,88,.14); --ok-edge:rgba(48,209,88,.4);
+      --danger:#ff453a; --danger-soft:rgba(255,69,58,.14); --danger-edge:rgba(255,69,58,.4);
+      --border:rgba(255,255,255,.1); --border-strong:rgba(255,255,255,.22);
+      --nav-bg:rgba(22,22,23,.65);
+      --glass:rgba(28,28,30,.55); --glass-edge:rgba(255,255,255,.12);
+      --wash-a:rgba(41,151,255,.22); --wash-b:rgba(191,90,242,.18);
+      --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.3);
+      --shadow-md:0 2px 6px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.45);
+      --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 48px rgba(0,0,0,.55);
+    }
+  }
+  /* ===== 基础：系统字体、固定底色晕 ===== */
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg); color:var(--text); min-height:100vh;
+    font:100%/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(52rem 32rem at 12% -6%, var(--wash-a), transparent 62%),
+      radial-gradient(46rem 30rem at 96% 12%, var(--wash-b), transparent 60%),
+      radial-gradient(60rem 36rem at 50% 108%, var(--wash-a), transparent 65%);
+  }
+  a{ color:inherit; text-decoration:none; }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+  .wrap{ max-width:60rem; margin:0 auto; padding:0 1.25rem; }
+  /* ===== 吸顶半透明导航 ===== */
+  .nav{
+    position:sticky; top:0; z-index:50; background:var(--nav-bg);
+    -webkit-backdrop-filter:blur(28px) saturate(180%);
+    backdrop-filter:blur(28px) saturate(180%);
+    border-bottom:1px solid var(--border);
+    transition:box-shadow .3s var(--ease), background .3s var(--ease);
+  }
+  .nav.scrolled{ box-shadow:0 1px 0 rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.07); }
+  .nav-in{ display:flex; align-items:center; justify-content:space-between; gap:1rem;
+           padding:.7rem 1.25rem; max-width:60rem; margin:0 auto; }
+  .brand{ display:inline-flex; align-items:center; gap:.5rem; font-weight:650;
+          font-size:.95rem; letter-spacing:-.01em; }
+  .brand svg{ color:var(--accent); }
+  .nav-root{ font-size:.8rem; color:var(--text-3); }
+  code{ background:var(--surface-2); border:1px solid var(--border); padding:.1rem .45rem;
+        border-radius:6px; font-size:.78rem; color:var(--text-2); }
+  /* ===== 入场动画：轻微上浮 ===== */
+  @keyframes rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+  @keyframes fade{ from{ opacity:0; } to{ opacity:1; } }
+  .rise{ animation:rise .55s var(--ease) both; }
+  .d1{ animation-delay:.05s; } .d2{ animation-delay:.15s; } .d3{ animation-delay:.25s; }
+  /* ===== 页首 ===== */
+  .hero{ padding:2.5rem 0 1.5rem; }
+  .badge{
+    display:inline-flex; align-items:center; gap:.4rem;
+    font-size:.78rem; font-weight:550; letter-spacing:.01em;
+    color:var(--accent); background:var(--accent-soft);
+    padding:.3rem .8rem; border-radius:999px;
+  }
+  h1{ margin:.8rem 0 0; font-size:clamp(1.9rem,5vw,2.6rem); line-height:1.08;
+      letter-spacing:-.02em; font-weight:700; }
+  .lead{ margin:.7rem 0 0; max-width:34rem; font-size:.95rem; line-height:1.6; color:var(--text-2); }
+  /* ===== 卡片：磨玻璃材质 ===== */
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:1.25rem;
+    padding:1.5rem; margin-bottom:1.25rem; box-shadow:var(--shadow-md);
+    transition:box-shadow .3s var(--ease), border-color .3s; overflow-x:auto;
+  }
+  .card h2{ display:flex; align-items:center; gap:.5rem; font-size:1.05rem; font-weight:650;
+            letter-spacing:-.015em; margin-bottom:1rem; }
+  .card h2 svg{ color:var(--accent); flex-shrink:0; }
+  .h2-sub{ font-size:.8rem; font-weight:400; color:var(--text-3); }
+  .sec-head{ display:flex; align-items:center; justify-content:space-between; gap:1rem;
+             flex-wrap:wrap; margin-bottom:1rem; }
+  .sec-head h2{ margin-bottom:0; }
+  .count{ font-size:.75rem; color:var(--accent); background:var(--accent-soft);
+          padding:.2rem .65rem; border-radius:999px; font-weight:600; }
+  .card,.msg{
+    background-color:var(--glass);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    -webkit-backdrop-filter:blur(24px) saturate(180%);
+    backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:var(--shadow-sm), inset 0 1px 0 var(--glass-edge);
+  }
+  /* ===== 上传拖拽区 ===== */
+  .drop{
+    border:1.5px dashed var(--border-strong); border-radius:1rem; padding:1.6rem 1.25rem;
+    text-align:center; color:var(--text-2); cursor:pointer; font-size:.9rem;
+    transition:border-color .2s, color .2s, background .2s;
+  }
+  .drop:hover, .drop.drag{ border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+  .drop b{ font-weight:600; }
+  .drop input[type=file]{ display:none; }
+  #fileList{ margin-top:.8rem; font-size:.82rem; color:var(--text-2); text-align:left; word-break:break-all; }
+  /* ===== 胶囊按钮 ===== */
+  .btn{
+    display:inline-flex; align-items:center; gap:.45rem; margin-top:1.1rem;
+    padding:.7rem 1.5rem; border:none; border-radius:999px;
+    background:var(--accent); color:#fff; font-size:.92rem; font-weight:600; cursor:pointer;
+    box-shadow:var(--shadow-sm);
+    transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .2s;
+  }
+  .btn:hover{ transform:translateY(-1px); box-shadow:var(--shadow-md); }
+  .btn:active{ transform:scale(.97); transition:transform .1s ease-out; }
+  .btn:disabled{ background:var(--text-3); cursor:not-allowed; transform:none; box-shadow:none; }
+  /* ===== 文件表格 ===== */
+  table{ width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td{ text-align:left; padding:.7rem .6rem; border-bottom:1px solid var(--border); }
+  tr:last-child td{ border-bottom:none; }
+  th{ color:var(--text-3); font-weight:600; font-size:.78rem; letter-spacing:.02em; }
+  tr:hover td{ background:var(--accent-soft); }
+  td a{ color:var(--accent); }
+  .folder a{ display:inline-flex; align-items:center; gap:.45rem; color:var(--text); font-weight:600; }
+  .folder a:hover{ color:var(--accent); }
+  .folder svg{ color:var(--accent); flex-shrink:0; }
+  .size, .time{ color:var(--text-2); font-variant-numeric:tabular-nums; }
+  .time{ font-size:.82rem; }
+  .empty{ text-align:center; color:var(--text-3); padding:1.4rem 0; }
+  /* 操作链接：小胶囊 */
+  .dl, .zip, .del{
+    display:inline-flex; align-items:center; padding:.28rem .75rem; border-radius:999px;
+    font-size:.8rem; font-weight:550; background:var(--accent-soft); color:var(--accent);
+    transition:background .2s, transform .1s ease-out;
+  }
+  .dl:hover, .zip:hover{ background:var(--accent); color:#fff; }
+  .dl:active, .zip:active, .del:active{ transform:scale(.95); }
+  .del{ margin-left:.5rem; background:var(--danger-soft); color:var(--danger); }
+  .del:hover{ background:var(--danger); color:#fff; }
+  /* ===== 消息条 ===== */
+  .msg{ padding:.8rem 1.1rem; border-radius:1rem; margin-bottom:1rem; font-size:.88rem;
+        border:1px solid var(--border); }
+  .msg.ok{ background:var(--ok-soft); color:var(--ok); border-color:var(--ok-edge); }
+  .msg.err{ background:var(--danger-soft); color:var(--danger); border-color:var(--danger-edge); }
+  /* ===== 面包屑 ===== */
+  .crumb{ margin-bottom:1rem; font-size:.85rem; color:var(--text-3); }
+  .crumb a{ color:var(--text-2); padding:.2rem .45rem; border-radius:8px; margin-right:.15rem;
+            transition:color .2s, background .2s; }
+  .crumb a:hover{ color:var(--text); background:var(--accent-soft); }
+  .crumb .cur{ color:var(--text); font-weight:600; padding:.2rem .45rem; }
+  /* ===== 进度条 ===== */
+  .prog-wrap{ display:none; margin-bottom:1rem; }
+  .prog-wrap.on{ display:block; }
+  .progress{ height:8px; background:var(--surface-2); border:1px solid var(--border);
+             border-radius:999px; overflow:hidden; }
+  .progress .bar{ height:100%; width:0%; border-radius:999px;
+                  background:linear-gradient(90deg,var(--accent),#5e5ce6); transition:width .15s; }
+  .progress-label{ margin-top:.45rem; font-size:.8rem; color:var(--text-2);
+                   font-variant-numeric:tabular-nums; }
+  /* ===== 页脚 ===== */
+  footer{ margin-top:2.5rem; border-top:1px solid var(--border);
+          padding:1.5rem 0 2.25rem; font-size:.8rem; color:var(--text-3); }
+  .foot-in{ display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  /* ===== 小屏适配 ===== */
+  @media (max-width:640px){
+    .nav-root{ display:none; }
+    th, td{ padding:.6rem .4rem; }
+    th:nth-child(3), td:nth-child(3){ display:none; }
+    .card{ padding:1.1rem; }
+  }
+  /* ===== 无障碍：减弱动效 / 减弱透明 / 高对比 ===== */
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .rise{ animation:fade .2s ease both; }
+    .card,.btn,.dl,.zip,.del{ transition:opacity .2s ease; }
+    .btn:hover{ transform:none; }
+    .btn:active,.dl:active,.zip:active,.del:active{ transform:none; }
+  }
+  @media (prefers-reduced-transparency: reduce){
+    .nav{ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
+    .card,.msg{ background:var(--surface); background-image:none;
+               -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:var(--shadow-sm); }
+    body::before{ display:none; }
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card,.msg{ background:var(--surface); background-image:none; box-shadow:var(--shadow-sm); }
+    body::before{ display:none; }
+  }
+  @media (prefers-contrast: more){
+    :root{ --border:rgba(0,0,0,.4); --border-strong:rgba(0,0,0,.6); --text-2:#3a3a3c; --text-3:#48484a; }
+    .nav{ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
+    .card,.msg{ background:var(--surface); background-image:none;
+               -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:var(--shadow-sm); border-width:1.5px; }
+    body::before{ display:none; }
+  }
+  @media (prefers-contrast: more) and (prefers-color-scheme: dark){
+    :root{ --border:rgba(255,255,255,.5); --border-strong:rgba(255,255,255,.7); --text-2:#d1d1d6; --text-3:#c7c7cc; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>&#128193; 文件管理器</h1>
-  <p class="sub">RK3568 开发板 · 根目录 <code>{ROOT}</code> · 支持目录上传 / 目录打包下载</p>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="/">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span>文件管理器</span>
+    </a>
+    <span class="nav-root">RK3568 · 根目录 <code>{ROOT}</code></span>
+  </div>
+</header>
+<main class="wrap" id="top">
+  <div class="hero rise d1">
+    <span class="badge">RK3568 开发板</span>
+    <h1>文件管理</h1>
+    <p class="lead">支持文件与整个文件夹上传、单文件下载与目录打包下载，浅色 / 深色随系统切换。</p>
+  </div>
   <div class="prog-wrap" id="progWrap">
     <div class="progress"><div class="bar" id="progBar"></div></div>
     <div class="progress-label" id="progLabel"></div>
@@ -88,8 +265,21 @@ PAGE_HEAD = """<!DOCTYPE html>
 """
 
 PAGE_TAIL = """
-</div>
+</main>
+<footer>
+  <div class="wrap foot-in">
+    <span>RK3568 · Python http.server · 端口 80</span>
+    <span>界面风格对齐 guotao-sun/408</span>
+  </div>
+</footer>
 <script>
+  // 滚动边缘效果：内容滚过导航时加深分离
+  (function(){
+    var nav = document.getElementById('nav');
+    var onScroll = function(){ nav.classList.toggle('scrolled', window.scrollY > 4); };
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+  })();
   var CURRENT_DIR = {CURRENT_DIR};
   var fileInput = document.getElementById('fileInput');
   var dirInput = document.getElementById('dirInput');
@@ -242,12 +432,12 @@ PAGE_TAIL = """
     xhr.onload = function(){
       if (xhr.status === 303 || xhr.status === 200) {
         progBar.style.width = '100%';
-        progLabel.textContent = '&#10003; 上传完成，正在刷新列表 ...';
+        progLabel.textContent = '✓ 上传完成，正在刷新列表 ...';
         setTimeout(function(){ location.href = '/'; }, 800);
       }
-      else { stopSpeed(); hideProgress(); alert('上传失败（HTTP ' + xhr.status + '），请重试'); btn.disabled=false; btn.textContent='&#8593; 开始上传'; }
+      else { stopSpeed(); hideProgress(); alert('上传失败（HTTP ' + xhr.status + '），请重试'); btn.disabled=false; btn.textContent='开始上传'; }
     };
-    xhr.onerror = function(){ stopSpeed(); hideProgress(); alert('上传失败，请检查网络后重试'); btn.disabled=false; btn.textContent='&#8593; 开始上传'; };
+    xhr.onerror = function(){ stopSpeed(); hideProgress(); alert('上传失败，请检查网络后重试'); btn.disabled=false; btn.textContent='开始上传'; };
     xhr.send(fd);
   }
 
@@ -431,7 +621,7 @@ class Handler(BaseHTTPRequestHandler):
         crumb_parts = ['<div class="crumb">']
         for label, seg in self._crumbs(cur):
             if seg == cur:
-                crumb_parts.append(f'<span class="cur">&#128193; {html.escape(label)}</span>')
+                crumb_parts.append(f'<span class="cur">{html.escape(label)}</span>')
             else:
                 q = urllib.parse.quote(seg)
                 crumb_parts.append(f'<a href="/?dir={q}">{html.escape(label)}</a> &rsaquo; ')
@@ -439,18 +629,21 @@ class Handler(BaseHTTPRequestHandler):
         parts.append("".join(crumb_parts))
 
         parts.append(f"""
-  <div class="card">
-    <h2>&#11021; 上传（支持整个文件夹）</h2>
+  <div class="card rise d2">
+    <h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>上传<span class="h2-sub">支持整个文件夹</span></h2>
     <div class="drop" id="drop">
-      <div>&#128196; 点击选择<b>文件</b>或<b>文件夹</b>，或将文件拖拽到此处</div>
+      <div>点击选择<b>文件</b>或<b>文件夹</b>，或将文件拖拽到此处</div>
       <input type="file" name="files" id="fileInput" multiple>
       <input type="file" name="files" id="dirInput" webkitdirectory multiple>
       <div id="fileList"></div>
     </div>
-    <button type="button" class="btn" id="uploadBtn" onclick="doUpload()">&#8593; 开始上传</button>
+    <button type="button" class="btn" id="uploadBtn" onclick="doUpload()">开始上传</button>
   </div>
-  <div class="card">
-    <h2>&#128193; 当前目录（{len(entries)} 项）</h2>
+  <div class="card rise d3">
+    <div class="sec-head">
+      <h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>当前目录</h2>
+      <span class="count">{len(entries)} 项</span>
+    </div>
     <table>
       <tr><th>名称</th><th>大小</th><th>修改时间</th><th>操作</th></tr>
 """)
@@ -466,10 +659,10 @@ class Handler(BaseHTTPRequestHandler):
                 subdir = (cur + "/" + name) if cur else name
                 sub_q = urllib.parse.quote(subdir)
                 parts.append(
-                    f'<tr><td class="folder">&#128193; <a href="/?dir={sub_q}">{name_html}</a></td>'
+                    f'<tr><td class="folder"><a href="/?dir={sub_q}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>{name_html}</a></td>'
                     f'<td class="size">-</td><td class="time">-</td>'
-                    f'<td><a class="zip dl" href="/download?file={urllib.parse.quote(subdir)}&amp;type=dir" data-file="{name_html}.zip">&#128230; 打包下载</a>'
-                    f'<a class="del" href="javascript:void(0)" data-name="{data_name}" data-dir="{data_dir}" data-type="dir">&#128465; 删除</a></td></tr>'
+                    f'<td><a class="zip dl" href="/download?file={urllib.parse.quote(subdir)}&amp;type=dir" data-file="{data_name}.zip">打包下载</a>'
+                    f'<a class="del" href="javascript:void(0)" data-name="{data_name}" data-dir="{data_dir}" data-type="dir">删除</a></td></tr>'
                 )
             else:
                 t = datetime.datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M") if mtime else "-"
@@ -477,8 +670,8 @@ class Handler(BaseHTTPRequestHandler):
                 rel_q = urllib.parse.quote(rel)
                 parts.append(
                     f'<tr><td>{name_html}</td><td class="size">{fmt_size(size)}</td><td class="time">{t}</td>'
-                    f'<td><a class="dl" href="/download?file={rel_q}" data-file="{data_name}">&#8595; 下载</a>'
-                    f'<a class="del" href="javascript:void(0)" data-name="{data_name}" data-dir="{data_dir}" data-type="file">&#128465; 删除</a></td></tr>'
+                    f'<td><a class="dl" href="/download?file={rel_q}" data-file="{data_name}">下载</a>'
+                    f'<a class="del" href="javascript:void(0)" data-name="{data_name}" data-dir="{data_dir}" data-type="file">删除</a></td></tr>'
                 )
         parts.append("</table></div>")
         parts.append(PAGE_TAIL.replace("{CURRENT_DIR}", json.dumps(cur)))
