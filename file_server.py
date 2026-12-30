@@ -64,6 +64,111 @@ PAGE_HEAD = """<!DOCTYPE html>
       --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 48px rgba(0,0,0,.55);
     }
   }
+  /* ===== 手动背景主题：html[data-theme] 覆盖默认（含系统深色），选择器优先级更高 ===== */
+  html[data-theme="white"]{
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#f5f5f7;
+    --text:#1d1d1f; --text-2:#6e6e73; --text-3:#86868b;
+    --accent:#0071e3; --accent-soft:rgba(0,113,227,.1);
+    --ok:#248a3d; --ok-soft:rgba(52,199,89,.12); --ok-edge:rgba(52,199,89,.35);
+    --danger:#d70015; --danger-soft:rgba(255,59,48,.1); --danger-edge:rgba(255,59,48,.35);
+    --border:rgba(0,0,0,.1); --border-strong:rgba(0,0,0,.18);
+    --nav-bg:rgba(255,255,255,.65);
+    --glass:rgba(255,255,255,.6); --glass-edge:rgba(255,255,255,.6);
+    --wash-a:rgba(0,113,227,.16); --wash-b:rgba(94,92,230,.14);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+    --shadow-md:0 2px 6px rgba(0,0,0,.05),0 12px 28px rgba(0,0,0,.08);
+    --shadow-lg:0 4px 12px rgba(0,0,0,.06),0 24px 48px rgba(0,0,0,.12);
+  }
+  html[data-theme="black"]{
+    --bg:#393436; --surface:#403b3d; --surface-2:#4b4748;
+    --text:#c6c2c1; --text-2:#a9a5a4; --text-3:#8b8786;
+    --accent:#4cc38a; --accent-soft:rgba(76,195,138,.16);
+    --ok:#30d158; --ok-soft:rgba(48,209,88,.16); --ok-edge:rgba(48,209,88,.4);
+    --danger:#ff6961; --danger-soft:rgba(255,105,97,.16); --danger-edge:rgba(255,105,97,.4);
+    --border:rgba(255,255,255,.12); --border-strong:rgba(255,255,255,.24);
+    --nav-bg:rgba(75,71,72,.6);
+    --glass:rgba(64,59,61,.6); --glass-edge:rgba(255,255,255,.1);
+    --wash-a:rgba(76,195,138,.26); --wash-b:rgba(140,120,160,.28);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 2px 8px rgba(0,0,0,.3);
+    --shadow-md:0 2px 6px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.45);
+    --shadow-lg:0 4px 12px rgba(0,0,0,.4),0 24px 48px rgba(0,0,0,.55);
+  }
+  html[data-theme="green"]{
+    --bg:#c7edcc; --surface:#eaf7ec; --surface-2:#d8efdb;
+    --text:#1f2a22; --text-2:#5f7a66; --text-3:#5f7a66;
+    --accent:#1f6f5c; --accent-soft:rgba(31,111,92,.12);
+    --ok:#1f7a4d; --ok-soft:rgba(31,122,77,.12); --ok-edge:rgba(31,122,77,.35);
+    --danger:#b4372e; --danger-soft:rgba(180,55,46,.1); --danger-edge:rgba(180,55,46,.35);
+    --border:#a8d4ae; --border-strong:#7fbf8a;
+    --nav-bg:rgba(234,247,236,.65);
+    --glass:rgba(234,247,236,.6); --glass-edge:rgba(255,255,255,.6);
+    --wash-a:rgba(31,111,92,.22); --wash-b:rgba(255,255,255,.5);
+    --shadow-sm:0 1px 2px rgba(31,42,34,.05),0 2px 8px rgba(31,42,34,.05);
+    --shadow-md:0 2px 6px rgba(31,42,34,.06),0 12px 28px rgba(31,42,34,.09);
+    --shadow-lg:0 4px 12px rgba(31,42,34,.07),0 24px 48px rgba(31,42,34,.13);
+  }
+  html[data-theme="yellow"]{
+    --bg:#faf3d9; --surface:#fffbe9; --surface-2:#f1e8c8;
+    --text:#2b2718; --text-2:#8a8158; --text-3:#8a8158;
+    --accent:#1f6f5c; --accent-soft:rgba(31,111,92,.12);
+    --ok:#1f7a4d; --ok-soft:rgba(31,122,77,.12); --ok-edge:rgba(31,122,77,.35);
+    --danger:#b4372e; --danger-soft:rgba(180,55,46,.1); --danger-edge:rgba(180,55,46,.35);
+    --border:#e0d5ac; --border-strong:#c9bc85;
+    --nav-bg:rgba(255,251,233,.65);
+    --glass:rgba(255,251,233,.6); --glass-edge:rgba(255,255,255,.6);
+    --wash-a:rgba(214,178,66,.26); --wash-b:rgba(255,255,255,.5);
+    --shadow-sm:0 1px 2px rgba(43,39,24,.05),0 2px 8px rgba(43,39,24,.05);
+    --shadow-md:0 2px 6px rgba(43,39,24,.06),0 12px 28px rgba(43,39,24,.09);
+    --shadow-lg:0 4px 12px rgba(43,39,24,.07),0 24px 48px rgba(43,39,24,.13);
+  }
+  html[data-theme="gray"]{
+    --bg:#e8e8ed; --surface:#f7f7fa; --surface-2:#dcdce2;
+    --text:#1d1d1f; --text-2:#6e6e73; --text-3:#86868b;
+    --accent:#0071e3; --accent-soft:rgba(0,113,227,.1);
+    --ok:#248a3d; --ok-soft:rgba(52,199,89,.12); --ok-edge:rgba(52,199,89,.35);
+    --danger:#d70015; --danger-soft:rgba(255,59,48,.1); --danger-edge:rgba(255,59,48,.35);
+    --border:#c7c7cc; --border-strong:#a1a1a6;
+    --nav-bg:rgba(247,247,250,.65);
+    --glass:rgba(247,247,250,.6); --glass-edge:rgba(255,255,255,.6);
+    --wash-a:rgba(0,113,227,.14); --wash-b:rgba(94,92,230,.12);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.05);
+    --shadow-md:0 2px 6px rgba(0,0,0,.06),0 12px 28px rgba(0,0,0,.09);
+    --shadow-lg:0 4px 12px rgba(0,0,0,.07),0 24px 48px rgba(0,0,0,.13);
+  }
+  /* ===== 背景切换按钮与面板 ===== */
+  .nav-right{ display:flex; align-items:center; gap:.75rem; }
+  .themebtn{
+    display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .8rem;
+    border:1px solid var(--border-strong); border-radius:999px; background:var(--surface);
+    color:var(--text); font-size:.82rem; font-weight:550; cursor:pointer;
+    transition:border-color .2s, background .2s, transform .1s ease-out;
+  }
+  .themebtn:hover{ border-color:var(--accent); }
+  .themebtn:active{ transform:scale(.97); }
+  .tdot{ width:12px; height:12px; border-radius:50%; border:1px solid var(--border-strong);
+         background:var(--bg); }
+  .themepanel{
+    display:none; position:fixed; right:16px; top:64px; z-index:60; width:196px;
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    box-shadow:var(--shadow-lg); padding:10px; transform-origin:top right;
+  }
+  .themepanel.open{ display:block; animation:tpop .16s ease-out; }
+  @keyframes tpop{ from{ opacity:0; transform:scale(.96); } to{ opacity:1; transform:none; } }
+  .tp-title{ display:block; font-size:11px; color:var(--text-3); letter-spacing:.5px; margin:0 0 6px 2px; }
+  .tp-grid{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .swbtn{
+    display:flex; align-items:center; gap:7px; width:100%;
+    border:1px solid transparent; background:transparent; border-radius:8px;
+    padding:6px 8px; font-size:13px; color:var(--text); cursor:pointer;
+  }
+  .swbtn:hover{ background:var(--accent-soft); border-color:var(--border); }
+  .swbtn:active{ transform:scale(.97); }
+  .swbtn.sel{ border-color:var(--accent); background:var(--accent-soft); font-weight:600; }
+  .sw{ flex:0 0 auto; width:16px; height:16px; border-radius:50%; border:1px solid var(--border-strong); }
+  @media (prefers-reduced-motion: reduce){
+    .themepanel.open{ animation:none; }
+    .swbtn:active, .themebtn:active{ transform:none; }
+  }
   /* ===== 基础：系统字体、固定底色晕 ===== */
   *{ margin:0; padding:0; box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
@@ -130,7 +235,7 @@ PAGE_HEAD = """<!DOCTYPE html>
   .sec-head h2{ margin-bottom:0; }
   .count{ font-size:.75rem; color:var(--accent); background:var(--accent-soft);
           padding:.2rem .65rem; border-radius:999px; font-weight:600; }
-  .card,.msg{
+  .card,.msg,.themepanel{
     background-color:var(--glass);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
     -webkit-backdrop-filter:blur(24px) saturate(180%);
@@ -222,18 +327,18 @@ PAGE_HEAD = """<!DOCTYPE html>
   }
   @media (prefers-reduced-transparency: reduce){
     .nav{ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
-    .card,.msg{ background:var(--surface); background-image:none;
+    .card,.msg,.themepanel{ background:var(--surface); background-image:none;
                -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:var(--shadow-sm); }
     body::before{ display:none; }
   }
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .card,.msg{ background:var(--surface); background-image:none; box-shadow:var(--shadow-sm); }
+    .card,.msg,.themepanel{ background:var(--surface); background-image:none; box-shadow:var(--shadow-sm); }
     body::before{ display:none; }
   }
   @media (prefers-contrast: more){
     :root{ --border:rgba(0,0,0,.4); --border-strong:rgba(0,0,0,.6); --text-2:#3a3a3c; --text-3:#48484a; }
     .nav{ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; }
-    .card,.msg{ background:var(--surface); background-image:none;
+    .card,.msg,.themepanel{ background:var(--surface); background-image:none;
                -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:var(--shadow-sm); border-width:1.5px; }
     body::before{ display:none; }
   }
@@ -241,6 +346,10 @@ PAGE_HEAD = """<!DOCTYPE html>
     :root{ --border:rgba(255,255,255,.5); --border-strong:rgba(255,255,255,.7); --text-2:#d1d1d6; --text-3:#c7c7cc; }
   }
 </style>
+<script>
+  // 首屏前应用已保存的背景，避免闪烁
+  (function(){try{var t=localStorage.getItem('rk3568_fs_theme');if(t&&t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
 </head>
 <body>
 <header class="nav" id="nav">
@@ -249,9 +358,24 @@ PAGE_HEAD = """<!DOCTYPE html>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
       <span>文件管理器</span>
     </a>
-    <span class="nav-root">RK3568 · 根目录 <code>{ROOT}</code></span>
+    <div class="nav-right">
+      <span class="nav-root">RK3568 · 根目录 <code>{ROOT}</code></span>
+      <button id="themeBtn" class="themebtn" aria-haspopup="true" aria-expanded="false"><span class="tdot"></span><span>背景</span></button>
+    </div>
   </div>
 </header>
+<!-- 主题面板挂在 body 下：避免嵌套在带 backdrop-filter 的吸顶条内导致 iOS 模糊失效 -->
+<div class="themepanel" id="themePanel" role="menu" aria-label="背景颜色">
+  <span class="tp-title">背景颜色 · 默认跟随系统</span>
+  <div class="tp-grid">
+    <button class="swbtn" data-theme="default" role="menuitemradio" aria-checked="false"><span class="sw" style="background:linear-gradient(135deg,#f5f5f7 50%,#1c1c1e 50%)"></span><span>默认</span></button>
+    <button class="swbtn" data-theme="white" role="menuitemradio" aria-checked="false"><span class="sw" style="background:#ffffff"></span><span>白色</span></button>
+    <button class="swbtn" data-theme="black" role="menuitemradio" aria-checked="false"><span class="sw" style="background:#393436"></span><span>黑色</span></button>
+    <button class="swbtn" data-theme="green" role="menuitemradio" aria-checked="false"><span class="sw" style="background:#c7edcc"></span><span>浅绿</span></button>
+    <button class="swbtn" data-theme="yellow" role="menuitemradio" aria-checked="false"><span class="sw" style="background:#faf3d9"></span><span>浅黄</span></button>
+    <button class="swbtn" data-theme="gray" role="menuitemradio" aria-checked="false"><span class="sw" style="background:#e8e8ed"></span><span>灰色</span></button>
+  </div>
+</div>
 <main class="wrap" id="top">
   <div class="hero rise d1">
     <span class="badge">RK3568 开发板</span>
@@ -279,6 +403,44 @@ PAGE_TAIL = """
     var onScroll = function(){ nav.classList.toggle('scrolled', window.scrollY > 4); };
     window.addEventListener('scroll', onScroll, {passive:true});
     onScroll();
+  })();
+  // 背景切换：选择记忆在浏览器本地（localStorage），默认跟随系统深浅色
+  (function(){
+    var KEY = 'rk3568_fs_theme';
+    var btn = document.getElementById('themeBtn');
+    var panel = document.getElementById('themePanel');
+    var sws = panel.querySelectorAll('.swbtn');
+    function cur(){ try{ return localStorage.getItem(KEY) || 'default'; }catch(e){ return 'default'; } }
+    function mark(t){
+      for(var i=0;i<sws.length;i++){
+        var on = sws[i].getAttribute('data-theme') === t;
+        sws[i].classList.toggle('sel', on);
+        sws[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+    }
+    function apply(t){
+      if(t === 'default') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+      try{ localStorage.setItem(KEY, t); }catch(e){}
+      mark(t);
+    }
+    function place(){
+      var r = btn.getBoundingClientRect();
+      panel.style.top = (r.bottom + 8) + 'px';
+      panel.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    }
+    function open(on){ panel.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); if(on) place(); }
+    window.addEventListener('scroll', function(){ if(panel.classList.contains('open')) place(); }, {passive:true});
+    window.addEventListener('resize', function(){ if(panel.classList.contains('open')) place(); });
+    btn.addEventListener('click', function(e){ e.stopPropagation(); open(!panel.classList.contains('open')); });
+    panel.addEventListener('click', function(e){
+      e.stopPropagation();
+      var b = e.target.closest('.swbtn');
+      if(b) apply(b.getAttribute('data-theme'));
+    });
+    document.addEventListener('click', function(){ open(false); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') open(false); });
+    mark(cur());
   })();
   var CURRENT_DIR = {CURRENT_DIR};
   var fileInput = document.getElementById('fileInput');
